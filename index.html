@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Подписание договора</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    height: 100vh;
+    /* Картинка с ImgBB, вписывается целиком по центру */
+    background: #000 url('https://i.ibb.co/NdnKy8JF/cvo.jpg') center/contain no-repeat;
+    font-family: Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+  }
+  .hud {
+    background: #ffffff;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    box-shadow: 0 -4px 12px rgba(0,0,0,0.15);
+  }
+  .signature-area {
+    background: #f9f9f9;
+    border: 2px dashed #999;
+    border-radius: 12px;
+    width: 100%;
+    max-width: 520px;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+    cursor: crosshair;
+  }
+  .signature-area canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .btn-sign {
+    width: 100%;
+    max-width: 520px;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    background: #222;
+    color: #fff;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-sign:hover { background: #444; }
+  .btn-sign:disabled { background: #ccc; color: #888; cursor: not-allowed; }
+</style>
+</head>
+<body>
+
+<div class="hud">
+  <div class="signature-area" id="pad">
+    <canvas id="canvas"></canvas>
+  </div>
+  <button class="btn-sign" id="sign" disabled>Подписать</button>
+</div>
+
+<script>
+const canvas = document.getElementById('canvas');
+const pad = document.getElementById('pad');
+const signBtn = document.getElementById('sign');
+const ctx = canvas.getContext('2d');
+let drawing = false, hasInk = false;
+
+function resizeCanvas() {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = pad.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.scale(dpr, dpr);
+  ctx.lineWidth = 2.5;
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#000';
+}
+
+function getPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+  const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+  return { x: clientX - rect.left, y: clientY - rect.top };
+}
+
+function start(e) {
+  e.preventDefault();
+  drawing = true;
+  const pos = getPos(e);
+  ctx.beginPath();
+  ctx.moveTo(pos.x, pos.y);
+  if (!hasInk) {
+    hasInk = true;
+    signBtn.disabled = false;
+  }
+}
+
+function move(e) {
+  if (!drawing) return;
+  e.preventDefault();
+  const pos = getPos(e);
+  ctx.lineTo(pos.x, pos.y);
+  ctx.stroke();
+}
+
+function end(e) {
+  if (!drawing) return;
+  e.preventDefault();
+  drawing = false;
+}
+
+canvas.addEventListener('mousedown', start);
+canvas.addEventListener('mousemove', move);
+canvas.addEventListener('mouseup', end);
+canvas.addEventListener('mouseleave', end);
+canvas.addEventListener('touchstart', start, { passive: false });
+canvas.addEventListener('touchmove', move, { passive: false });
+canvas.addEventListener('touchend', end, { passive: false });
+
+signBtn.addEventListener('click', () => {
+  if (!hasInk) return;
+  window.location.href = 'https://contract.gosuslugi.ru/';
+});
+
+window.addEventListener('load', resizeCanvas);
+window.addEventListener('resize', resizeCanvas);
+</script>
+
+</body>
+</html>
